@@ -37,7 +37,7 @@ export function getGeminiClient() {
  * @param modelName - The model to use (default: gemini-2.0-flash)
  * @returns GenerativeModel instance
  */
-export function getGenerativeModel(modelName = 'gemini-2.0-flash') {
+export function getGenerativeModel(modelName = 'gemini-3.8-flash') {
   const genai = initializeGenai();
   return genai.getGenerativeModel({ model: modelName });
 }
@@ -47,10 +47,10 @@ export function getGenerativeModel(modelName = 'gemini-2.0-flash') {
  */
 export const MODELS = {
   // General purpose - balanced speed and quality
-  GENERAL: 'gemini-2.0-flash',
+  GENERAL: 'gemini-3.8-flash',
 
   // Vision tasks - image analysis
-  VISION: 'gemini-2.0-flash-vision',
+  VISION: 'gemini-3.8-flash',
 
   // Legacy models (available but not recommended for new projects)
   LEGACY_FAST: 'gemini-3.5-flash-lite',

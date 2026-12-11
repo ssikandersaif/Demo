@@ -84,7 +84,7 @@ Respond ONLY with valid JSON in this exact format:
 If you cannot identify clear issues, return an empty possibleIssues array.`;
 
     // Call Gemini
-    const model = getGenerativeModel('gemini-2.0-flash-vision');
+    const model = getGenerativeModel('gemini-3.8-flash');
     const result = await model.generateContent([
       {
         inlineData: imageData.inlineData,

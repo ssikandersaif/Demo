@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Call Gemini with audio
-    const model = getGenerativeModel('gemini-2.0-flash');
+    const model = getGenerativeModel('gemini-3.8-flash');
     const result = await model.generateContent([
       {
         inlineData: audioData.inlineData,

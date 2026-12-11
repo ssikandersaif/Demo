@@ -26,16 +26,12 @@ export async function POST(request: NextRequest) {
 
     const systemPrompt = `You are an expert agricultural advisor for Indian farmers. You provide practical, helpful advice about farming, crops, pest management, weather patterns, government schemes, and agricultural best practices. Keep responses concise and actionable. Use simple language. Respond in ${getLanguageName(validatedInput.language)}.`;
 
-    const model = getGenerativeModel('gemini-2.0-flash');
-    const result = await model.generateContent({
-      contents: [
-        {
-          parts: [{ text: validatedInput.prompt }],
-          role: 'user',
-        },
-      ],
-      systemInstruction: systemPrompt,
-    });
+    const model = getGenerativeModel('gemini-3.8-flash');
+
+    // Build prompt with system instruction included
+    const fullPrompt = `${systemPrompt}\n\nUser question: ${validatedInput.prompt}`;
+
+    const result = await model.generateContent(fullPrompt);
 
     const response = result.response.text();
 
