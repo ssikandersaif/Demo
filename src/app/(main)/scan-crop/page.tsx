@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { identifyDiseaseOrPest, IdentifyDiseaseOrPestOutput } from "@/ai/flows/image-based-disease-id";
+import { DiseaseOrPestIssue } from "@/lib/api-schemas";
 import { Camera, ListChecks, Loader2, Upload, Leaf, TestTube2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/contexts/language-context";
@@ -29,7 +29,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export default function ScanCropPage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageData, setImageData] = useState<string | null>(null);
-  const [analysisResult, setAnalysisResult] = useState<IdentifyDiseaseOrPestOutput | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<DiseaseOrPestIssue[] | null>(null);
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -70,8 +70,17 @@ export default function ScanCropPage() {
     setLoading(true);
     setAnalysisResult(null);
     try {
-      const result = await identifyDiseaseOrPest({ photoDataUri: imageData, language });
-      setAnalysisResult(result);
+      const response = await fetch('/api/v1/triage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ photoDataUri: imageData, language }),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to analyze');
+      }
+      const data = await response.json();
+      setAnalysisResult(data.possibleIssues);
     } catch (error) {
       console.error("Error identifying disease:", error);
       toast({
@@ -152,9 +161,9 @@ export default function ScanCropPage() {
                   <Skeleton className="h-8 w-full" />
                 </div>
               )}
-              {analysisResult && analysisResult.possibleIssues.length > 0 && (
+              {analysisResult && analysisResult.length > 0 && (
                  <Accordion type="single" collapsible className="w-full space-y-2">
-                  {analysisResult.possibleIssues.map((item, index) => (
+                  {analysisResult.map((item, index) => (
                     <AccordionItem value={`item-${index}`} key={index} className="bg-secondary/50 rounded-lg px-4 border-none">
                       <AccordionTrigger className="text-left font-semibold hover:no-underline">{item.issue}</AccordionTrigger>
                       <AccordionContent className="prose prose-sm dark:prose-invert max-w-none">
@@ -194,7 +203,7 @@ export default function ScanCropPage() {
                   ))}
                 </Accordion>
               )}
-              {!loading && (!analysisResult || analysisResult.possibleIssues.length === 0) && (
+              {!loading && (!analysisResult || analysisResult.length === 0) && (
                  <div className="flex items-center justify-center h-full text-muted-foreground text-center">
                     <p>{t({ en: "Your analysis results will appear here.", ml: "നിങ്ങളുടെ വിശകലന ഫലങ്ങൾ ഇവിടെ ദൃശ്യമാകും.", hi: "आपके विश्लेषण परिणाम यहां दिखाई देंगे।", ta: "உங்கள் பகுப்பாய்வு முடிவுகள் இங்கே தோன்றும்.", te: "మీ విశ్లేషణ ఫలితాలు ఇక్కడ కనిపిస్తాయి.", kn: "ನಿಮ್ಮ ವಿಶ್ಲೇಷಣೆಯ ఫలిತాలు ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.", bn: "আপনার विश्लेषण ফলাফল এখানে প্রদর্শিত হবে।", mr: "तुमचे विश्लेषण परिणाम येथे दिसतील.", gu: "તમારા વિશ્લેષણ પરિણામો અહીં દેખાશે.", pa: "ਤੁਹਾਡੇ ਵਿਸ਼ਲੇਸ਼ਣ ਦੇ ਨਤੀਜੇ ਇੱਥੇ ਦਿਖਾਈ ਦੇਣਗੇ।" })}</p>
                 </div>
