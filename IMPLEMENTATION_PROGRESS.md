@@ -14,4 +14,6 @@ Completed: local language catalogs and 22-language switcher, selected-language A
 
 Market update: configured `DATA_GOV_IN_API_KEY` in the ignored `.env.local` using the user-provided data.gov.in credential. Live request to resource `9ef84268-d588-465a-a308-a864a43d0070` succeeded on 12 December 2026: 5 records returned, 19,480 total, expected AGMARKNET fields present. The key was not printed or added to tracked files.
 
+Gemini update: the provided AI Studio key listed models successfully, but Gemini returned 404 for `gemini-2.5-flash` because that model is unavailable to new users. The API explicitly recommended `gemini-3.5-flash-lite`; a direct live request to that model returned `OK`. `.env.local` now selects that model. Restart the server after changing environment variables.
+
 Limitations: English coverage is 416 extracted app strings. Hindi has 416 local entries. Malayalam 168, Tamil/Telugu/Kannada/Bengali/Marathi/Gujarati/Punjabi 135–168 entries; Assamese, Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Nepali, Odia, Sanskrit, Santali, Sindhi and Urdu currently have only language labels plus fallback. Existing inline strings with mojibake need native review. Live Gemini, real camera images, physical microphones, WhatsApp delivery and verified district officers were not live-tested. No deployment, commit or push performed.
