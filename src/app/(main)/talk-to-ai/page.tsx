@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { generalChat } from "@/ai/flows/general-chat-flow";
 import { Loader2, Send, User, Bot } from "lucide-react";
 import { useLanguage } from "@/contexts/language-context";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -55,8 +54,14 @@ export default function TalkToAiPage() {
     setLoading(true);
 
     try {
-      const result = await generalChat({ prompt: input });
-      const botMessage: Message = { sender: 'bot', text: result.response };
+      const response = await fetch('/api/v1/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: input, language: 'en' }),
+      });
+      if (!response.ok) throw new Error('Chat failed');
+      const data = await response.json();
+      const botMessage: Message = { sender: 'bot', text: data.response };
       setMessages(prev => [...prev, botMessage]);
     } catch (error) {
       console.error("Error getting chat response:", error);

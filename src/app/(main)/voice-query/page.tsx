@@ -12,8 +12,6 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { speechToText } from "@/ai/flows/speech-to-text";
-import { getCropAdvice, CropAdviceOutput } from "@/ai/flows/ai-crop-advice";
 import { textToSpeech } from "@/ai/flows/text-to-speech";
 import { Loader2, Mic, Square, Bot, Volume2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,7 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 export default function VoiceQueryPage() {
   const [recording, setRecording] = useState(false);
   const [transcribedText, setTranscribedText] = useState("");
-  const [advice, setAdvice] = useState<CropAdviceOutput | null>(null);
+  const [advice, setAdvice] = useState<{ englishAdvice: string; translatedAdvice: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [gettingAdvice, setGettingAdvice] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -102,8 +100,14 @@ export default function VoiceQueryPage() {
   const transcribeAudio = async (audio: string) => {
     setLoading(true);
     try {
-      const result = await speechToText({ audio });
-      setTranscribedText(result.text);
+      const response = await fetch('/api/v1/transcribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ audio }),
+      });
+      if (!response.ok) throw new Error('Transcription failed');
+      const data = await response.json();
+      setTranscribedText(data.text);
     } catch (error) {
       console.error("Error with speech-to-text:", error);
       toast({
@@ -130,8 +134,17 @@ export default function VoiceQueryPage() {
     setGettingAdvice(true);
     setAdvice(null);
     try {
-      const result = await getCropAdvice({ question: transcribedText, language });
-      setAdvice(result);
+      const response = await fetch('/api/v1/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: transcribedText, language }),
+      });
+      if (!response.ok) throw new Error('Failed to get advice');
+      const data = await response.json();
+      setAdvice({
+        englishAdvice: data.response,
+        translatedAdvice: data.response,
+      });
     } catch (error) {
       console.error("Error getting crop advice:", error);
       toast({
