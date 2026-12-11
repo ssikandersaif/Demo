@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
 
     return sendSuccessResponse(validatedResponse);
   } catch (error) {
-
+    console.error('[/api/v1/chat] provider failure:', error instanceof Error ? error.message : 'unknown error');
     if (error instanceof ZodError) {
       return sendErrorResponse(handleValidationError(error));
     }

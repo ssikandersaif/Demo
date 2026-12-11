@@ -16,4 +16,6 @@ Market update: configured `DATA_GOV_IN_API_KEY` in the ignored `.env.local` usin
 
 Gemini update: the provided AI Studio key listed models successfully, but Gemini returned 404 for `gemini-2.5-flash` because that model is unavailable to new users. The API explicitly recommended `gemini-3.5-flash-lite`; a direct live request to that model returned `OK`. `.env.local` now selects that model. Restart the server after changing environment variables.
 
+Local route note: direct SDK verification succeeds, while the local Next production route reports `fetch failed` because this restricted environment blocks the server process's outbound provider request. The deployed Demo environment must allow outbound HTTPS to `generativelanguage.googleapis.com`.
+
 Limitations: English coverage is 416 extracted app strings. Hindi has 416 local entries. Malayalam 168, Tamil/Telugu/Kannada/Bengali/Marathi/Gujarati/Punjabi 135–168 entries; Assamese, Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Nepali, Odia, Sanskrit, Santali, Sindhi and Urdu currently have only language labels plus fallback. Existing inline strings with mojibake need native review. Live Gemini, real camera images, physical microphones, WhatsApp delivery and verified district officers were not live-tested. No deployment, commit or push performed.
