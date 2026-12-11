@@ -1,0 +1,51 @@
+/**
+ * Gemini API Client Singleton
+ *
+ * Provides centralized access to the Google Generative AI API.
+ * Server-side only. API key stored in environment variables.
+ */
+
+import { GoogleGenerativeAI } from '@google/generative-ai';
+
+if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+  throw new Error('GOOGLE_GENERATIVE_AI_API_KEY environment variable is not set');
+}
+
+const genai = new GoogleGenerativeAI(process.env.GOOGLE_GENERATIVE_AI_API_KEY);
+
+/**
+ * Get the Generative AI client instance
+ *
+ * Uses a default model for text generation tasks.
+ * Models can be overridden per request if needed.
+ */
+export function getGeminiClient() {
+  return genai;
+}
+
+/**
+ * Get a generative model instance
+ *
+ * @param modelName - The model to use (default: gemini-2.0-flash)
+ * @returns GenerativeModel instance
+ */
+export function getGenerativeModel(modelName = 'gemini-2.0-flash') {
+  return genai.getGenerativeModel({ model: modelName });
+}
+
+/**
+ * Models available for different tasks
+ */
+export const MODELS = {
+  // General purpose - balanced speed and quality
+  GENERAL: 'gemini-2.0-flash',
+
+  // Vision tasks - image analysis
+  VISION: 'gemini-2.0-flash-vision',
+
+  // Legacy models (available but not recommended for new projects)
+  LEGACY_FAST: 'gemini-3.5-flash-lite',
+  LEGACY_STANDARD: 'gemini-1.5-pro',
+} as const;
+
+export type ModelName = typeof MODELS[keyof typeof MODELS];
