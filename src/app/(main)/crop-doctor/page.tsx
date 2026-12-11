@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { getCropAdvice } from "@/ai/flows/ai-crop-advice";
 import { textToSpeech } from "@/ai/flows/text-to-speech";
 import { Lightbulb, Loader2, Volume2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -69,10 +68,19 @@ export default function CropDoctorPage() {
     setLoading(true);
     setAdvice(null);
     try {
-      const result = await getCropAdvice({ question, location, crop, language });
+      const response = await fetch('/api/v1/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: `${question}\n\nLocation: ${location}\nCrop: ${crop}`,
+          language
+        }),
+      });
+      if (!response.ok) throw new Error('Failed to get advice');
+      const data = await response.json();
       setAdvice({
-        english: result.englishAdvice,
-        translated: result.translatedAdvice
+        english: data.response,
+        translated: data.response
       });
     } catch (error) {
       console.error("Error getting crop advice:", error);
