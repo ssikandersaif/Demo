@@ -7,11 +7,19 @@
 
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-  throw new Error('GOOGLE_GENERATIVE_AI_API_KEY environment variable is not set');
-}
+let genaiInstance: GoogleGenerativeAI | null = null;
 
-const genai = new GoogleGenerativeAI(process.env.GOOGLE_GENERATIVE_AI_API_KEY);
+function initializeGenai() {
+  if (genaiInstance) return genaiInstance;
+
+  const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+  if (!apiKey) {
+    throw new Error('GOOGLE_GENERATIVE_AI_API_KEY environment variable is not set');
+  }
+
+  genaiInstance = new GoogleGenerativeAI(apiKey);
+  return genaiInstance;
+}
 
 /**
  * Get the Generative AI client instance
@@ -20,7 +28,7 @@ const genai = new GoogleGenerativeAI(process.env.GOOGLE_GENERATIVE_AI_API_KEY);
  * Models can be overridden per request if needed.
  */
 export function getGeminiClient() {
-  return genai;
+  return initializeGenai();
 }
 
 /**
@@ -30,6 +38,7 @@ export function getGeminiClient() {
  * @returns GenerativeModel instance
  */
 export function getGenerativeModel(modelName = 'gemini-2.0-flash') {
+  const genai = initializeGenai();
   return genai.getGenerativeModel({ model: modelName });
 }
 
@@ -49,3 +58,4 @@ export const MODELS = {
 } as const;
 
 export type ModelName = typeof MODELS[keyof typeof MODELS];
+
