@@ -46,9 +46,9 @@ export default function MainLayout({
           {/* UserNav was here */}
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset className="flex min-h-screen flex-col bg-background/95 supports-[backdrop-filter]:bg-background/60 supports-[backdrop-filter]:backdrop-blur-xl">
+      <SidebarInset className="flex min-w-0 min-h-screen max-w-full overflow-x-hidden flex-col bg-background/95 supports-[backdrop-filter]:bg-background/60 supports-[backdrop-filter]:backdrop-blur-xl">
          <div
-            className="flex-grow flex flex-col"
+            className="min-w-0 max-w-full overflow-x-hidden flex-grow flex flex-col"
           >
             {children}
           </div>

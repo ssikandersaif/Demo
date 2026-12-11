@@ -76,7 +76,7 @@ export default function MarketPricesPage() {
 
   const errorMessage =
     errorReason === "missing-key"
-      ? t({ en: "Market prices are not configured yet. Add DATA_GOV_IN_API_KEY to .env.local (free key from data.gov.in) and restart the server.", hi: "बाजार मूल्य अभी सेट नहीं हैं। .env.local में DATA_GOV_IN_API_KEY जोड़ें (data.gov.in से मुफ़्त कुंजी) और सर्वर फिर से चालू करें।" })
+      ? t({ en: "Market prices are unavailable right now. Please check with your local mandi or try again later.", hi: "मंडी भाव अभी उपलब्ध नहीं हैं। स्थानीय मंडी से पूछें या बाद में फिर प्रयास करें।" })
       : errorReason === "empty"
         ? t({ en: "No mandi prices were published for this selection yet. Prices are updated once a day — try another state or check back later.", hi: "इस चयन के लिए अभी कोई मंडी मूल्य प्रकाशित नहीं हुआ है। कीमतें दिन में एक बार अपडेट होती हैं — दूसरा राज्य चुनें या बाद में देखें।" })
         : t({ en: "Could not load mandi prices from data.gov.in right now. Please try again in a little while.", hi: "अभी data.gov.in से मंडी मूल्य नहीं मिल पाए। कृपया थोड़ी देर में फिर प्रयास करें।" });

@@ -1,51 +1,46 @@
-"use client";
-
-import React, { createContext, useState, useContext, ReactNode } from 'react';
-
-export type Language = 'en' | 'ml' | 'hi' | 'ta' | 'te' | 'kn' | 'bn' | 'mr' | 'gu' | 'pa';
-export type Translations = {
-  [key in Language]?: string;
-}
-
+﻿"use client";
+import { createContext, useState, useContext, ReactNode, useEffect } from 'react';
+import { isLanguage, languageDirection, type Language } from '@/lib/languages';
+import { translate, type Catalog } from '@/lib/translate';
+export { languageNameMap, type Language } from '@/lib/languages';
+export type Translations = Partial<Record<Language, string>>;
 interface LanguageContextType {
   language: Language;
   setLanguage: (language: Language) => void;
   t: (translations: Translations) => string;
 }
-
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
-
-export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [language, setLanguage] = useState<Language>('en');
-
-  const t = (translations: Translations) => {
-    return translations[language] || translations['en'] || '';
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [language, setLanguageState] = useState<Language>('en');
+  const [catalog, setCatalog] = useState<{ language: Language; text: Catalog }>({ language: 'en', text: {} });
+  useEffect(() => {
+    let active = true;
+    if (language === 'en') { setCatalog({ language, text: {} }); return; }
+    import(`../locales/${language}.json`).then(module => {
+      if (active) setCatalog({ language, text: module.default });
+    }).catch(() => { if (active) setCatalog({ language, text: {} }); });
+    return () => { active = false; };
+  }, [language]);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('kisan-language');
+      if (isLanguage(saved)) setLanguageState(saved);
+    } catch { /* Session preference remains available. */ }
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = languageDirection(language);
+  }, [language]);
+  const setLanguage = (value: Language) => {
+    if (!isLanguage(value)) return;
+    setLanguageState(value);
+    try { localStorage.setItem('kisan-language', value); } catch { /* Session only. */ }
   };
-
-  return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
-      {children}
-    </LanguageContext.Provider>
-  );
-};
-
-export const useLanguage = () => {
+  const t = (translations: Translations) => (language !== 'en' && catalog.language === language && translations.en ? translate(catalog.text, translations.en) : undefined) || translations[language] || translations.en || '';
+  return <LanguageContext.Provider value={{ language, setLanguage, t }}>{children}</LanguageContext.Provider>;
+}
+export function useLanguage() {
   const context = useContext(LanguageContext);
-  if (context === undefined) {
-    throw new Error('useLanguage must be used within a LanguageProvider');
-  }
+  if (!context) throw new Error('useLanguage requires LanguageProvider');
   return context;
-};
-
-export const languageNameMap: Record<Language, string> = {
-    en: 'English',
-    ml: 'മലയാളം (Malayalam)',
-    hi: 'हिन्दी (Hindi)',
-    ta: 'தமிழ் (Tamil)',
-    te: 'తెలుగు (Telugu)',
-    kn: 'ಕನ್ನಡ (Kannada)',
-    bn: 'বাংলা (Bengali)',
-    mr: 'मराठी (Marathi)',
-    gu: 'ગુજરાતી (Gujarati)',
-    pa: 'ਪੰਜਾਬੀ (Punjabi)',
-};
+}

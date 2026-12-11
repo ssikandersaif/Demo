@@ -1,5 +1,8 @@
-
 "use client";
+
+import { LocalizedText } from "@/components/localized-text";
+
+
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
@@ -29,7 +32,7 @@ export default function TalkToAiPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -57,13 +60,15 @@ export default function TalkToAiPage() {
       const response = await fetch('/api/v1/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: input, language: 'en' }),
+        body: JSON.stringify({ prompt: input, language }),
+        signal: AbortSignal.timeout(40000),
       });
       if (!response.ok) throw new Error('Chat failed');
       const data = await response.json();
       const botMessage: Message = { sender: 'bot', text: data.response };
       setMessages(prev => [...prev, botMessage]);
     } catch (error) {
+      setInput(userMessage.text);
       console.error("Error getting chat response:", error);
       toast({
         variant: "destructive",
@@ -98,7 +103,7 @@ export default function TalkToAiPage() {
                   <div key={index} className={`flex items-start gap-3 ${message.sender === 'user' ? 'justify-end' : ''}`}>
                     {message.sender === 'bot' && (
                         <Avatar className="w-8 h-8 border">
-                            <AvatarImage src="https://picsum.photos/seed/bot/100/100" alt="AI Avatar" />
+                            <AvatarImage src="https://picsum.photos/seed/bot/100/100" alt={t({ en: "AI Avatar" })} />
                             <AvatarFallback><Bot size={18} /></AvatarFallback>
                         </Avatar>
                     )}
@@ -111,7 +116,7 @@ export default function TalkToAiPage() {
                     </div>
                     {message.sender === 'user' && (
                         <Avatar className="w-8 h-8 border">
-                             <AvatarImage src="https://picsum.photos/seed/user/100/100" alt="User Avatar" />
+                             <AvatarImage src="https://picsum.photos/seed/user/100/100" alt={t({ en: "User Avatar" })} />
                              <AvatarFallback><User size={18} /></AvatarFallback>
                         </Avatar>
                     )}
@@ -120,7 +125,7 @@ export default function TalkToAiPage() {
                 {loading && (
                     <div className="flex items-start gap-3">
                         <Avatar className="w-8 h-8 border">
-                            <AvatarImage src="https://picsum.photos/seed/bot/100/100" alt="AI Avatar" />
+                            <AvatarImage src="https://picsum.photos/seed/bot/100/100" alt={t({ en: "AI Avatar" })} />
                             <AvatarFallback><Bot size={18} /></AvatarFallback>
                         </Avatar>
                         <div className="rounded-lg px-4 py-2 bg-secondary flex items-center">
@@ -145,7 +150,7 @@ export default function TalkToAiPage() {
               />
               <Button type="submit" disabled={loading || !input.trim()}>
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
-                <span className="sr-only">Send</span>
+                <span className="sr-only"><LocalizedText text={"Send"} /></span>
               </Button>
             </form>
           </CardContent>

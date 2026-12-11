@@ -40,9 +40,8 @@ const generalChatFlow = ai.defineFlow(
       return { response: llmResponse.text };
 
     } catch (error) {
-      console.error("Error in generalChatFlow:", error);
       // Let the user know there was an issue
-      return { response: `Error connecting to the AI model: ${(error as Error).message}` };
+      return { response: 'AI service unavailable. Please try again later.' };
     }
   }
 );

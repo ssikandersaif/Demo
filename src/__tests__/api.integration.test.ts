@@ -1,249 +1,68 @@
-/**
- * API Integration Tests
- *
- * Tests all 4 API endpoints with real Gemini API
- * Run with: npm test
- */
-
-const BASE_URL = 'http://localhost:3000/api/v1';
-
-describe('Kisan First-Alert API Integration Tests', () => {
-  let serverUp = false;
-
-  // Test health endpoint first
-  describe('GET /api/v1/health', () => {
-    it('should return health status', async () => {
-      const response = await fetch(`${BASE_URL}/health`);
-      expect(response.status).toBe(200);
-
-      const data = await response.json();
-      expect(data).toHaveProperty('status');
-      expect(data).toHaveProperty('geminiConfigured');
-      expect(data).toHaveProperty('timestamp');
-
-      serverUp = data.status === 'healthy';
-    });
+﻿import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { NextRequest } from 'next/server';
+import { languageCodes } from '@/lib/languages';
+import { ChatRequestSchema } from '@/lib/api-schemas';
+import { prepareImageForGemini, prepareAudioForGemini } from '@/lib/media-validation';
+import { regions, states, schemesForRegion } from '@/lib/schemes';
+const generateContent = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/gemini-client', () => ({ getGenerativeModel: () => ({ generateContent }) }));
+import { POST as chat } from '@/app/api/v1/chat/route';
+import { POST as triage } from '@/app/api/v1/triage/route';
+import { POST as transcribe } from '@/app/api/v1/transcribe/route';
+function request(body: unknown) {
+  return new NextRequest('http://localhost/api/v1/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+}
+beforeEach(() => { generateContent.mockReset(); });
+describe('API contracts with mocked provider (no live credentials)', () => {
+  it.each(languageCodes)('accepts %s and passes the requested language to the model', async language => {
+    generateContent.mockResolvedValue({ response: { text: () => 'Test answer' } });
+    const response = await chat(request({ prompt: 'Help with rice', language }));
+    expect(response.status).toBe(200);
+    expect((await response.json()).response).toBe('Test answer');
+    const { aiLanguageNames } = await import('@/lib/languages');
+    expect(generateContent.mock.calls[0][0]).toContain(aiLanguageNames[language]);
   });
-
-  describe('POST /api/v1/triage - Disease Identification', () => {
-    it('should identify disease from crop image', async () => {
-      if (!serverUp) {
-        console.warn('Skipping: Server not ready');
-        return;
-      }
-
-      // Test with a simple test image (data URI)
-      const testImage = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAA=='; // minimal valid JPEG
-
-      const response = await fetch(`${BASE_URL}/triage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          photoDataUri: testImage,
-          language: 'en',
-          cropName: 'tomato',
-          symptoms: 'brown spots on leaves',
-        }),
-      });
-
-      expect(response.status).toBe(200);
-      const data = await response.json();
-
-      expect(data).toHaveProperty('success', true);
-      expect(data).toHaveProperty('possibleIssues');
-      expect(Array.isArray(data.possibleIssues)).toBe(true);
-
-      // Even if no issues found, response should be valid
-      if (data.possibleIssues.length > 0) {
-        const issue = data.possibleIssues[0];
-        expect(issue).toHaveProperty('issue');
-        expect(issue).toHaveProperty('recommendation');
-        expect(issue).toHaveProperty('organic_solutions');
-        expect(issue).toHaveProperty('chemical_solutions');
-        expect(issue).toHaveProperty('urgency');
-      }
-    });
-
-    it('should validate image MIME type', async () => {
-      if (!serverUp) return;
-
-      const response = await fetch(`${BASE_URL}/triage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          photoDataUri: 'data:text/plain;base64,aGVsbG8=', // invalid MIME type
-          language: 'en',
-        }),
-      });
-
-      expect(response.status).toBe(400);
-    });
-
-    it('should require photoDataUri', async () => {
-      if (!serverUp) return;
-
-      const response = await fetch(`${BASE_URL}/triage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language: 'en' }),
-      });
-
-      expect(response.status).toBe(400);
-    });
+  it('rejects invalid language and oversized text', () => {
+    expect(ChatRequestSchema.safeParse({ prompt: 'Hello', language: 'invalid' }).success).toBe(false);
+    expect(ChatRequestSchema.safeParse({ prompt: 'x'.repeat(8001) }).success).toBe(false);
   });
-
-  describe('POST /api/v1/transcribe - Speech-to-Text', () => {
-    it('should transcribe audio', async () => {
-      if (!serverUp) return;
-
-      // Create a minimal valid audio data URI
-      const testAudio = 'data:audio/webm;base64,GkXfo59ChoEBQveWAE2btP4D1AAAAAAAAFd1omEEf0ebZSLeWAEqTgQJHoECB1AAAAAAAA==';
-
-      const response = await fetch(`${BASE_URL}/transcribe`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          audio: testAudio,
-          language: 'en',
-        }),
-      });
-
-      expect(response.status).toBe(200);
-      const data = await response.json();
-
-      expect(data).toHaveProperty('success', true);
-      expect(data).toHaveProperty('text');
-      expect(typeof data.text).toBe('string');
-    });
-
-    it('should require audio', async () => {
-      if (!serverUp) return;
-
-      const response = await fetch(`${BASE_URL}/transcribe`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}),
-      });
-
-      expect(response.status).toBe(400);
-    });
-
-    it('should validate audio MIME type', async () => {
-      if (!serverUp) return;
-
-      const response = await fetch(`${BASE_URL}/transcribe`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          audio: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-        }),
-      });
-
-      expect(response.status).toBe(400);
-    });
+  it('rejects invalid image content without calling provider', async () => {
+    const response = await triage(request({ photoDataUri: 'data:image/jpeg;base64,aGVsbG8=' }));
+    expect(response.status).toBe(400);
+    expect(generateContent).not.toHaveBeenCalled();
   });
-
-  describe('POST /api/v1/chat - Agricultural Advice', () => {
-    it('should provide agricultural advice', async () => {
-      if (!serverUp) return;
-
-      const response = await fetch(`${BASE_URL}/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt: 'What is the best way to water tomato plants?',
-          language: 'en',
-        }),
-      });
-
-      expect(response.status).toBe(200);
-      const data = await response.json();
-
-      expect(data).toHaveProperty('success', true);
-      expect(data).toHaveProperty('response');
-      expect(typeof data.response).toBe('string');
-      expect(data.response.length).toBeGreaterThan(0);
-    });
-
-    it('should support multiple languages', async () => {
-      if (!serverUp) return;
-
-      const response = await fetch(`${BASE_URL}/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt: 'टमाटर की पत्तियों पर भूरे धब्बे क्यों दिखाई दे रहे हैं?',
-          language: 'hi',
-        }),
-      });
-
-      expect(response.status).toBe(200);
-      const data = await response.json();
-      expect(data).toHaveProperty('response');
-    });
-
-    it('should require prompt', async () => {
-      if (!serverUp) return;
-
-      const response = await fetch(`${BASE_URL}/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language: 'en' }),
-      });
-
-      expect(response.status).toBe(400);
-    });
-
-    it('should require non-empty prompt', async () => {
-      if (!serverUp) return;
-
-      const response = await fetch(`${BASE_URL}/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt: '',
-          language: 'en',
-        }),
-      });
-
-      expect(response.status).toBe(400);
-    });
+  it('rejects malformed JSON', async () => {
+    const response = await chat(new NextRequest('http://localhost/api/v1/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{' }));
+    expect(response.status).toBe(400);
   });
-
-  describe('Error handling', () => {
-    it('should handle invalid JSON', async () => {
-      if (!serverUp) return;
-
-      const response = await fetch(`${BASE_URL}/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: 'invalid json {',
-      });
-
-      expect(response.status).toBeGreaterThanOrEqual(400);
-    });
-
-    it('should handle missing API key gracefully', async () => {
-      if (!serverUp) return;
-
-      // This test verifies that even without API key, the endpoint returns proper error
-      const response = await fetch(`${BASE_URL}/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt: 'test',
-          language: 'en',
-        }),
-      });
-
-      // Should either succeed (if API key set) or return proper error
-      if (response.status >= 500) {
-        const data = await response.json();
-        expect(data).toHaveProperty('error');
-        expect(data.error).not.toContain('undefined');
-      }
-    });
+  it('does not expose provider secrets', async () => {
+    generateContent.mockRejectedValue(new Error('secret-key=DO_NOT_EXPOSE stack provider details'));
+    const response = await chat(request({ prompt: 'Help' }));
+    expect(response.status).toBe(502);
+    expect(await response.text()).not.toContain('DO_NOT_EXPOSE');
+  });
+  it('handles provider timeout', async () => {
+    generateContent.mockRejectedValue(new Error('timeout'));
+    expect((await chat(request({ prompt: 'Help' }))).status).toBe(504);
+  });
+  it('rejects invalid audio without calling provider', async () => {
+    expect((await transcribe(request({ audio: 'data:audio/webm;base64,aGVsbG8=' }))).status).toBe(400);
+    expect(generateContent).not.toHaveBeenCalled();
+  });
+  it('rejects forged MIME types', () => {
+    expect(() => prepareImageForGemini('data:image/png;base64,' + Buffer.from('not a photograph').toString('base64'))).toThrow();
+    expect(() => prepareAudioForGemini('data:audio/wav;base64,' + Buffer.from('not a recording').toString('base64'))).toThrow();
   });
 });
-
-export {};
+describe('scheme inventory', () => {
+  it('has 28 states and eight union territories', () => {
+    expect(states).toHaveLength(28); expect(regions).toHaveLength(36);
+  });
+  it.each(regions)('offers five sourced national programmes for %s', region => {
+    const schemes = schemesForRegion(region);
+    expect(schemes).toHaveLength(5);
+    expect(new Set(schemes.map(scheme => scheme.id)).size).toBe(5);
+    for (const scheme of schemes) { expect(scheme.scope).toBe('national'); expect(scheme.source).toMatch(/^https:\/\//); }
+  });
+  it('does not invent programmes for invalid regions', () => expect(schemesForRegion('invalid')).toEqual([]));
+});

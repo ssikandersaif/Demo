@@ -110,7 +110,7 @@ export function WeatherSummaryCard() {
                     </div>
                     <div className="mt-4">
                         <p className="text-5xl font-bold">{weatherData.current.temp}°</p>
-                        <p className="text-lg capitalize -mt-1">{weatherData.current.description}</p>
+                        <p className="text-lg capitalize -mt-1">{t({ en: weatherData.current.description })}</p>
                     </div>
                 </div>
                  <Button variant="link" className="p-0 h-auto text-white justify-start">{t({en: "View Full Forecast", hi: "पूरा पूर्वानुमान देखें", ml: "പൂർണ്ണമായ പ്രവചനം കാണുക", ta: "முழு முன்னறிவிப்பைக் காண்க", te: "పూర్తి అంచనాను చూడండి", kn: "ಪೂರ್ಣ ಮುನ್ಸೂಚನೆಯನ್ನು ವೀಕ್ಷಿಸಿ", bn: "সম্পূর্ণ পূর্বাভাস দেখুন", mr: "पूर्ण अंदाज पहा", gu: "સંપૂર્ણ આગાહી જુઓ", pa: "ਪੂਰਾ ਪੂਰਵ-ਅਨੁਮਾਨ ਦੇਖੋ"})}<ArrowRight className="ml-2 h-4 w-4" /></Button>

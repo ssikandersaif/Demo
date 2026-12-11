@@ -3,11 +3,14 @@
 @tailwind utilities;
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', 'Nirmala UI', 'Noto Sans', system-ui, sans-serif;
+  overflow-x: hidden;
 }
 
 @layer base {
   :root {
+    --font-inter: 'Inter', 'Nirmala UI', system-ui, sans-serif;
+    --font-pt-sans: 'PT Sans', 'Nirmala UI', system-ui, sans-serif;
     --radius: 0.75rem;
     --background: 220 20% 98%;
     --foreground: 224 71.4% 4.1%;

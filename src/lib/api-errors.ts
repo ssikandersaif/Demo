@@ -39,6 +39,8 @@ export function handleValidationError(error: ZodError) {
  * Handle API errors from Gemini
  */
 export function handleGeminiError(error: unknown) {
+  if (error instanceof APIError) return error;
+  if (error instanceof SyntaxError) return new APIError(400, 'Invalid JSON request');
   if (error instanceof Error) {
     const message = error.message.toLowerCase();
 
@@ -58,7 +60,7 @@ export function handleGeminiError(error: unknown) {
     }
 
     // Generic error (don't expose provider details)
-    return new APIError(500, 'Failed to process request', error.message);
+    return new APIError(502, 'AI service unavailable. Please try again.');
   }
 
   return new APIError(500, 'Unknown error occurred');
@@ -69,9 +71,7 @@ export function handleGeminiError(error: unknown) {
  */
 export function sendErrorResponse(error: APIError) {
   // Log the full error server-side
-  if (error.logMessage) {
-    console.error(`[API Error] ${error.logMessage}`);
-  }
+  // Do not log provider bodies, farmer inputs, or credentials.
 
   // Send sanitized error to client
   return NextResponse.json(
@@ -87,7 +87,7 @@ export function sendErrorResponse(error: APIError) {
 /**
  * Send success response
  */
-export function sendSuccessResponse(data: any, statusCode = 200) {
+export function sendSuccessResponse(data: Record<string, unknown>, statusCode = 200) {
   return NextResponse.json(
     {
       success: true,

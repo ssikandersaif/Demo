@@ -1,6 +1,11 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { compressCropImage } from "@/lib/image-upload";
+import { SpeakButton } from "@/components/speak-button";
+import { SymptomRecorder } from "@/components/symptom-recorder";
+import Link from "next/link";
+import { Textarea } from "@/components/ui/textarea";
 import Image from "next/image";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
@@ -30,35 +35,33 @@ export default function ScanCropPage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageData, setImageData] = useState<string | null>(null);
   const [analysisResult, setAnalysisResult] = useState<DiseaseOrPestIssue[] | null>(null);
+  const [cropName, setCropName] = useState("");
+  const [symptoms, setSymptoms] = useState("");
+  const [symptomsStarted, setSymptomsStarted] = useState("");
+  const [district, setDistrict] = useState("");
+  const [nearby, setNearby] = useState("");
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const { language, t } = useLanguage();
 
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) {
-      if (file.size > 4 * 1024 * 1024) { // 4MB limit
-          toast({
-            variant: "destructive",
-            title: t({ en: "Image too large", ml: "ചിത്രം വളരെ വലുതാണ്", hi: "छवि बहुत बड़ी है", ta: "படம் 너무 വലുതാണ്", te: "చిత్రం చాలా పెద్దది", kn: "ಚಿತ್ರ ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ", bn: "ছবি খুব বড়", mr: "प्रतिमा खूप मोठी आहे", gu: "છબી ખૂબ મોટી છે", pa: "ਚਿੱਤਰ ਬਹੁਤ ਵੱਡਾ ਹੈ" }),
-            description: t({ en: "Please upload an image smaller than 4MB.", ml: "4MB-യിൽ താഴെയുള്ള ഒരു ചിത്രം അപ്‌ലോഡ് ചെയ്യുക.", hi: "कृपया 4MB से छोटी छवि अपलोड करें।", ta: "దయచేసి 4MB కంటే చిన్న చిత్రాన్ని అప్‌లోడ్ చేయండి.", te: "దయచేసి 4MB కంటే చిన్న చిత్రాన్ని అప్‌లోడ్ చేయండి.", kn: "దయವಿಟ್ಟು 4MB ಗಿಂತ ಚಿಕ್ಕದಾದ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.", bn: "অনুগ্রহ করে 4MB এর চেয়ে ছোট একটি ছবি আপলোড করুন।", mr: "कृपया 4MB पेक्षा लहान प्रतिमा अपलोड करा.", gu: "કૃપા કરીને 4MB કરતાં નાની છબી અપલોડ કરો.", pa: "ਕਿਰਪਾ ਕਰਕੇ 4MB ਤੋਂ چھوٹی ਇੱਕ ਚਿੱਤਰ ਅੱਪਲੋਡ ਕਰੋ।" }),
-          });
-          return;
-      }
-      
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const dataUri = reader.result as string;
-        setImagePreview(dataUri);
-        setImageData(dataUri);
-      };
-      reader.readAsDataURL(file);
-      setAnalysisResult(null); // Clear previous results
+    event.target.value = '';
+    if (!file || loading) return;
+    try {
+      const dataUri = await compressCropImage(file);
+      setImagePreview(dataUri);
+      setImageData(dataUri);
+      setAnalysisResult(null);
+    } catch {
+      toast({ variant: 'destructive', title: t({ en: 'Unable to open image', hi: '????? ???? ????' }), description: t({ en: 'Choose a valid JPG, PNG or WEBP image under 20 MB.', hi: '20 MB ?? ???? ??? JPG, PNG ?? WEBP ????? ??????' }) });
     }
   };
 
   const handleAnalyze = async () => {
+    if (loading) return;
     if (!imageData) {
       toast({
         variant: "destructive",
@@ -72,8 +75,9 @@ export default function ScanCropPage() {
     try {
       const response = await fetch('/api/v1/triage', {
         method: 'POST',
+        signal: AbortSignal.timeout(40000),
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ photoDataUri: imageData, language }),
+        body: JSON.stringify({ photoDataUri: imageData, language, cropName, symptoms, symptomsStarted, district, nearbyPlantsAffected: nearby ? nearby === "yes" : undefined }),
       });
       if (!response.ok) {
         const error = await response.json();
@@ -129,6 +133,15 @@ export default function ScanCropPage() {
                   </div>
                 )}
               </div>
+              <Button variant="outline" disabled={loading} onClick={() => cameraInputRef.current?.click()}><Camera className="mr-2 h-4 w-4" />{t({ en: "Take a photo", hi: "???? ???" })}</Button>
+              <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleImageChange} />
+              <p className="text-sm text-muted-foreground">{t({ en: "Photograph the whole plant and a close leaf in daylight. Keep it steady and avoid shadows. You can replace the photo by selecting another.", hi: "??? ?? ????? ??? ???? ???? ?? ????? ??? ?? ???? ????? ????? ????? ????? ???? ????? ??? ???? ????" })}</p>
+              <label className="block">{t({ en: "Crop name (optional)", hi: "??? ?? ??? (????????)" })}<Input value={cropName} onChange={e => setCropName(e.target.value)} maxLength={100} /></label>
+              <label className="block">{t({ en: "What changes do you see? (optional)", hi: "???? ????? ??? ??? ???? (????????)" })}<Textarea value={symptoms} onChange={e => setSymptoms(e.target.value)} maxLength={2000} /></label>
+              <SymptomRecorder onText={setSymptoms} />
+              <label className="block">{t({ en: "When did it start? (optional)", hi: "?? ???? ???? (????????)" })}<Input value={symptomsStarted} onChange={e => setSymptomsStarted(e.target.value)} maxLength={100} /></label>
+              <label className="block">{t({ en: "District (optional)", hi: "???? (????????)" })}<Input value={district} onChange={e => setDistrict(e.target.value)} maxLength={100} /></label>
+              <label className="block">{t({ en: "Are nearby plants affected?", hi: "???? ????? ?? ???? ?? ???????? ????" })}<select className="block w-full rounded border bg-background p-3" value={nearby} onChange={e => setNearby(e.target.value)}><option value="">{t({ en: "Not sure", hi: "??? ????" })}</option><option value="yes">{t({ en: "Yes", hi: "???" })}</option><option value="no">{t({ en: "No", hi: "????" })}</option></select></label>
               <Input
                 ref={fileInputRef}
                 type="file"
@@ -167,7 +180,13 @@ export default function ScanCropPage() {
                     <AccordionItem value={`item-${index}`} key={index} className="bg-secondary/50 rounded-lg px-4 border-none">
                       <AccordionTrigger className="text-left font-semibold hover:no-underline">{item.issue}</AccordionTrigger>
                       <AccordionContent className="prose prose-sm dark:prose-invert max-w-none">
+                        <p className="mb-2 font-semibold">{item.urgency === 'urgent' ? t({ en: 'Seek urgent expert assistance', hi: '????? ???????? ?? ??? ???' }) : item.urgency === 'monitor' ? t({ en: 'Monitor the crop', hi: '??? ?? ??? ????' }) : t({ en: 'Seek advice soon', hi: '???? ???? ???' })}</p>
+                        <p>{t({ en: 'Preliminary AI assessment, not a confirmed diagnosis.', hi: '?? ??????? AI ???? ??, ????? ???? ?????' })}</p>
                         <p className="mb-4 whitespace-pre-wrap">{item.recommendation}</p>
+                        <SpeakButton text={item.issue + ". " + item.recommendation} />
+                        <Link className="underline" href="/officer-directory" onClick={() => {
+                          try { sessionStorage.setItem('kisan-referral', [t({ en: 'Preliminary AI assessment, not a confirmed diagnosis.' }), cropName, symptoms, symptomsStarted, district, item.issue, item.recommendation, item.urgency === 'urgent' ? t({ en: 'Seek urgent expert assistance' }) : item.urgency === 'monitor' ? t({ en: 'Monitor the crop' }) : t({ en: 'Seek advice soon' })].filter(Boolean).join('\n')); } catch { /* The referral can be entered manually. */ }
+                        }}>{t({ en: 'Contact an agricultural expert', hi: '???? ???????? ?? ?????? ????' })}</Link>
                         
                         <Tabs defaultValue="organic">
                           <TabsList className="grid w-full grid-cols-2">
@@ -189,6 +208,7 @@ export default function ScanCropPage() {
                              ))}
                           </TabsContent>
                            <TabsContent value="chemical" className="mt-4 space-y-3">
+                             <p>{t({ en: 'Ask a local agricultural expert before using any chemical treatment.', hi: '???????? ????? ?? ???? ??????? ???? ???????? ?? ??????' })}</p>
                              {item.chemical_solutions.map((sol, i) => (
                                <div key={`chem-${i}`}>
                                  <h4 className="font-semibold">{sol.name}</h4>

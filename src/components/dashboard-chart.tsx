@@ -1,6 +1,9 @@
 "use client";
+import { LocalizedText } from "@/components/localized-text";
+
 
 import * as React from "react";
+import { useLanguage } from '@/contexts/language-context';
 import {
   Area,
   AreaChart,
@@ -57,6 +60,7 @@ const PALETTE = [
 ];
 
 export function DashboardChart() {
+  const { t } = useLanguage();
   const { selectedState, setSelectedState, detectedState, isDetecting, redetectState } =
     useUserLocation();
 
@@ -86,7 +90,7 @@ export function DashboardChart() {
     };
   }, [selectedState]);
 
-  const crops = data?.crops ?? [];
+  const crops = React.useMemo(() => data?.crops ?? [], [data]);
   const visibleCrops = crops.filter((c) => !hiddenCrops.has(c));
 
   const chartConfig = React.useMemo(() => {
@@ -148,7 +152,7 @@ export function DashboardChart() {
     return (
       <div className="rounded-lg border bg-background/95 p-3 shadow-lg backdrop-blur-sm text-xs space-y-1.5 min-w-[190px]">
         <div className="font-semibold text-sm border-b pb-1 flex items-center justify-between">
-          <span>Year {label}</span>
+          <span><LocalizedText text={"Year"} />{label}</span>
           <span className="text-[11px] font-normal text-muted-foreground">{metricUnit}</span>
         </div>
         {payload.map((entry) => {
@@ -300,13 +304,13 @@ export function DashboardChart() {
           <Select value={selectedState} onValueChange={setSelectedState}>
             <SelectTrigger className="w-[210px] h-9">
               <MapPin className="h-3.5 w-3.5 mr-1.5 text-primary shrink-0" />
-              <SelectValue placeholder="Select State" />
+              <SelectValue placeholder={t({ en: 'Select a state' })} />
             </SelectTrigger>
             <SelectContent className="max-h-[300px]">
               {INDIAN_STATES.map((st) => (
                 <SelectItem key={st} value={st}>
-                  {st}
-                  {detectedState === st ? " (Detected)" : ""}
+                  {t({ en: st })}
+                  {detectedState === st ? ` (${t({ en: 'Detected' })})` : ""}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -319,18 +323,16 @@ export function DashboardChart() {
             onClick={redetectState}
             disabled={isDetecting}
             className="h-9 text-xs"
-            title="Detect my current state"
+            title={t({ en: 'Detect my current state' })}
           >
             {isDetecting ? (
               <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
             ) : (
               <MapPin className="h-3.5 w-3.5 mr-1" />
-            )}
-            My State
-          </Button>
+            )}<LocalizedText text={"My State"} /></Button>
 
           <Badge variant={data?.isLive ? "default" : "secondary"} className="text-[11px]">
-            {data?.isLive ? "Live • data.gov.in" : "National DES Summary"}
+            {data?.isLive ? t({ en: 'Published data • data.gov.in' }) : t({ en: 'Historical national summary • not live' })}
           </Badge>
         </div>
 
@@ -346,7 +348,7 @@ export function DashboardChart() {
                 onClick={() => setMetricMode(m)}
                 className="h-7 px-2.5 text-xs capitalize"
               >
-                {m}
+                {t({ en: m })}
               </Button>
             ))}
           </div>
@@ -359,7 +361,7 @@ export function DashboardChart() {
               size="icon"
               className="h-7 w-7"
               onClick={() => setChartMode("area")}
-              title="Area Chart"
+              title={t({ en: 'Area Chart' })}
             >
               <AreaChartIcon className="h-3.5 w-3.5" />
             </Button>
@@ -369,7 +371,7 @@ export function DashboardChart() {
               size="icon"
               className="h-7 w-7"
               onClick={() => setChartMode("bar")}
-              title="Bar Chart"
+              title={t({ en: 'Bar Chart' })}
             >
               <BarChart3 className="h-3.5 w-3.5" />
             </Button>
@@ -379,7 +381,7 @@ export function DashboardChart() {
               size="icon"
               className="h-7 w-7"
               onClick={() => setChartMode("line")}
-              title="Line Chart"
+              title={t({ en: 'Line Chart' })}
             >
               <LineChartIcon className="h-3.5 w-3.5" />
             </Button>
@@ -391,7 +393,7 @@ export function DashboardChart() {
       {!loading && activePoint && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 px-3 py-2 text-xs">
           <span className="font-semibold text-foreground mr-1">
-            {hoveredPoint ? `Hovering ${activePoint.year}:` : `Latest (${activePoint.year}):`}
+            {hoveredPoint ? t({ en: `Selected year: ${activePoint.year}` }) : t({ en: `Latest year: ${activePoint.year}` })}
           </span>
           {visibleCrops.map((crop) => {
             const idx = crops.indexOf(crop);
@@ -466,9 +468,7 @@ export function DashboardChart() {
               );
             })}
           </div>
-          <span className="text-[11px] text-muted-foreground">
-            Hover/drag chart for details • Drag bottom slider to zoom years
-          </span>
+          <span className="text-[11px] text-muted-foreground"><LocalizedText text={"Hover/drag chart for details • Drag bottom slider to zoom years"} /></span>
         </div>
       )}
     </div>

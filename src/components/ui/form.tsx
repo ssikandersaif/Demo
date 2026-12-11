@@ -1,4 +1,5 @@
 "use client"
+import { useLanguage } from '@/contexts/language-context';
 
 import * as React from "react"
 import * as LabelPrimitive from "@radix-ui/react-label"
@@ -147,6 +148,7 @@ const FormMessage = React.forwardRef<
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, children, ...props }, ref) => {
   const { error, formMessageId } = useFormField()
+  const { t } = useLanguage();
   const body = error ? String(error?.message ?? "") : children
 
   if (!body) {
@@ -160,7 +162,7 @@ const FormMessage = React.forwardRef<
       className={cn("text-sm font-medium text-destructive", className)}
       {...props}
     >
-      {body}
+      {typeof body === 'string' ? t({ en: body }) : body}
     </p>
   )
 })

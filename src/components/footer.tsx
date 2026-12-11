@@ -1,5 +1,8 @@
-
 "use client";
+
+import { LocalizedText } from "@/components/localized-text";
+
+
 
 import Link from "next/link";
 import { Sprout, Mail, Phone } from "lucide-react";
@@ -93,7 +96,7 @@ export function Footer() {
                   </li>
                   <li className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
                       <Mail className="w-4 h-4 shrink-0"/>
-                      <a href="mailto:contact@krishimitra.app">contact@krishimitra.app</a>
+                      <a href="mailto:contact@krishimitra.app"><LocalizedText text={"contact@krishimitra.app"} /></a>
                   </li>
               </ul>
             </div>
@@ -101,8 +104,7 @@ export function Footer() {
         </div>
 
         <div className="mt-6 border-t border-border pt-6 text-center text-xs text-muted-foreground">
-          <p>
-            &copy; {new Date().getFullYear()} Krishi Mitra.{" "}
+          <p><LocalizedText text={"&copy;"} />{new Date().getFullYear()}<LocalizedText text={"Krishi Mitra."} />{" "}
             {t({ en: "All rights reserved.", hi: "सर्वाधिकार सुरक्षित।", ml: "എല്ലാ അവകാശങ്ങളും നിക്ഷിപ്തം.", ta: "அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.", te: "అన్ని హక్కులు ప్రత్యేకించబడినవి.", kn: "ಎಲ್ಲ ಹಕ್ಕುಗಳನ್ನು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ.", bn: "সর্বস্বত্ব সংরক্ষিত।", mr: "सर्व हक्क राखीव.", gu: "સર્વાધિકાર સુરક્ષિત.", pa: "ਸਾਰੇ ਹੱਕ ਰਾਖਵੇਂ ਹਨ।" })}
           </p>
         </div>

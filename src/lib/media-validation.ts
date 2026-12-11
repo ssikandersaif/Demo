@@ -3,6 +3,16 @@
  *
  * Handles validation and preprocessing of images and audio before sending to Gemini.
  */
+import sharp from 'sharp';
+
+export async function validateDecodedImage(base64: string) {
+  try {
+    const image = sharp(Buffer.from(base64, 'base64'), { limitInputPixels: 24000000, failOn: 'warning' });
+    const metadata = await image.metadata();
+    if (!metadata.width || !metadata.height || (metadata.pages || 1) > 1) throw new Error('Unsupported image');
+    await image.resize({ width: 1, height: 1, fit: 'inside' }).raw().toBuffer();
+  } catch { throw new Error('Image is damaged, animated or too large. Choose another photo.'); }
+}
 
 /**
  * Validate and extract image data from data URI
@@ -27,9 +37,9 @@ export function parseImageDataUri(dataUri: string) {
 
   // Rough size check: base64 is ~1.33x larger than binary
   const estimatedSize = (base64Data.length * 3) / 4;
-  if (estimatedSize > 20 * 1024 * 1024) {
+  if (estimatedSize > 4 * 1024 * 1024) {
     // 20MB limit
-    throw new Error('Image exceeds maximum size (20MB)');
+    throw new Error('Image exceeds maximum size (4MB)');
   }
 
   return {
@@ -47,7 +57,7 @@ export function parseImageDataUri(dataUri: string) {
  * @throws Error if invalid format
  */
 export function parseAudioDataUri(dataUri: string) {
-  const match = dataUri.match(/^data:([a-z]+\/[a-z0-9+.-]+);base64,(.+)$/i);
+  const match = dataUri.match(/^data:([a-z]+\/[a-z0-9+.-]+)(?:;codecs=[a-z0-9.,-]+)?;base64,(.+)$/i);
   if (!match) {
     throw new Error('Invalid audio data URI format');
   }
@@ -62,9 +72,9 @@ export function parseAudioDataUri(dataUri: string) {
 
   // Rough size check
   const estimatedSize = (base64Data.length * 3) / 4;
-  if (estimatedSize > 25 * 1024 * 1024) {
+  if (estimatedSize > 4 * 1024 * 1024) {
     // 25MB limit for audio
-    throw new Error('Audio exceeds maximum size (25MB)');
+    throw new Error('Audio exceeds maximum size (4MB)');
   }
 
   return {
@@ -112,6 +122,12 @@ export function validateAudioContent(base64Data: string): boolean {
 export function prepareImageForGemini(dataUri: string) {
   const { mimeType, base64Data } = parseImageDataUri(dataUri);
   validateImageContent(base64Data);
+  const bytes = Buffer.from(base64Data, 'base64');
+  const valid = mimeType === 'image/jpeg' ? bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
+    : mimeType === 'image/png' ? bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
+    : mimeType === 'image/webp' ? bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP'
+    : bytes.toString('ascii', 0, 3) === 'GIF';
+  if (!valid || bytes.length < 32) throw new Error('Invalid image content');
 
   return {
     inlineData: {
@@ -127,6 +143,14 @@ export function prepareImageForGemini(dataUri: string) {
 export function prepareAudioForGemini(dataUri: string) {
   const { mimeType, base64Data } = parseAudioDataUri(dataUri);
   validateAudioContent(base64Data);
+  const bytes = Buffer.from(base64Data, 'base64');
+  const signature = bytes.toString('ascii', 0, 4);
+  const valid = mimeType === 'audio/webm' ? bytes.subarray(0, 4).equals(Buffer.from([26,69,223,163]))
+    : mimeType === 'audio/wav' ? signature === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WAVE'
+    : mimeType === 'audio/ogg' ? signature === 'OggS'
+    : mimeType === 'audio/flac' ? signature === 'fLaC'
+    : signature.startsWith('ID3') || (bytes[0] === 255 && (bytes[1] & 224) === 224);
+  if (!valid || bytes.length < 32) throw new Error('Invalid audio content');
 
   return {
     inlineData: {

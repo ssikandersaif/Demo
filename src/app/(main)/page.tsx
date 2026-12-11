@@ -102,7 +102,7 @@ export default function DashboardPage() {
         })}
       />
 
-      <main className="flex-1 p-4 sm:px-8 sm:py-6">
+      <main className="min-w-0 max-w-full overflow-x-hidden flex-1 p-4 sm:px-8 sm:py-6">
         <div className="grid gap-8">
            {heroImage && (
             <Card className="overflow-hidden shadow-lg border-none">

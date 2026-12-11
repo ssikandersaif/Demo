@@ -32,11 +32,11 @@ export default function FAQPage() {
     }
     return mockFaqs.filter(
       (faq) =>
-        faq.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        faq.answer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        faq.category.toLowerCase().includes(searchTerm.toLowerCase())
+        t({ en: faq.question }).toLowerCase().includes(searchTerm.toLowerCase()) ||
+        t({ en: faq.answer }).toLowerCase().includes(searchTerm.toLowerCase()) ||
+        t({ en: faq.category }).toLowerCase().includes(searchTerm.toLowerCase())
     );
-  }, [searchTerm]);
+  }, [searchTerm, t]);
 
   const faqsByCategory = useMemo(() => {
     return filteredFaqs.reduce((acc, faq) => {
@@ -79,13 +79,13 @@ export default function FAQPage() {
                 <AnimatedGrid>
                 {Object.entries(faqsByCategory).map(([category, faqs]) => (
                     <div key={category} className="mb-8">
-                        <h2 className="text-xl font-bold text-primary mb-4 border-b-2 border-primary/20 pb-2 font-headline">{category}</h2>
+                        <h2 className="text-xl font-bold text-primary mb-4 border-b-2 border-primary/20 pb-2 font-headline">{t({ en: category })}</h2>
                         <Accordion type="single" collapsible className="w-full space-y-2">
                              {faqs.map((faq, index) => (
                                 <AccordionItem value={`${category}-${index}`} key={`${category}-${index}`} className="bg-secondary/50 rounded-lg px-4 border-none">
-                                <AccordionTrigger className="text-left font-semibold hover:no-underline">{faq.question}</AccordionTrigger>
+                                <AccordionTrigger className="text-left font-semibold hover:no-underline">{t({ en: faq.question })}</AccordionTrigger>
                                 <AccordionContent className="prose prose-sm dark:prose-invert max-w-none text-muted-foreground">
-                                    {faq.answer}
+                                    {t({ en: faq.answer })}
                                 </AccordionContent>
                                 </AccordionItem>
                             ))}

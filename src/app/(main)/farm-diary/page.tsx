@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -92,15 +92,18 @@ export default function FarmDiaryPage() {
     },
   });
 
-  // Mock API call to add an entry
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('kisan-diary');
+      if (!saved) return;
+      const parsed = z.array(diarySchema.extend({ id: z.string(), date: z.coerce.date() })).max(1000).parse(JSON.parse(saved));
+      setEntries(parsed.sort((a, b) => b.date.getTime() - a.date.getTime()));
+    } catch { /* Existing sample entries remain visible if storage is unavailable. */ }
+  }, []);
   const addEntry = async (data: DiaryEntry) => {
-    return new Promise<DiaryEntry>((resolve) => {
-      setTimeout(() => {
-        // In a real app, this would be an API call to your backend
-        diaryEntries = [data, ...diaryEntries];
-        resolve(data);
-      }, 500); // Simulate network delay
-    });
+    const next = [data, ...entries].slice(0, 1000);
+    localStorage.setItem('kisan-diary', JSON.stringify(next));
+    return data;
   };
 
   const onSubmit = async (data: DiaryFormValues) => {
@@ -281,7 +284,7 @@ export default function FarmDiaryPage() {
                                     </div>
                                     <div className="p-4 rounded-lg bg-secondary/50">
                                         <p className="text-xs text-muted-foreground">{format(entry.date, "MMMM d, yyyy")}</p>
-                                        <h4 className="font-semibold text-primary">{entry.activity} - {entry.crop}</h4>
+                                        <h4 className="font-semibold text-primary">{t({ en: entry.activity })} - {entry.crop}</h4>
                                         <p className="text-sm mt-1">{entry.details}</p>
                                         {entry.quantity && entry.unit && (
                                             <p className="text-sm mt-1 font-medium">{t({en: "Amount:", hi: "मात्रा:", ml: "അളവ്:", ta: "அளவு:", te: "పరిమాణం:", kn: "ಪ್ರಮಾಣ:", bn: "পরিমাণ:", mr: "प्रमाण:", gu: "જથ્થો:", pa: "ਮਾਤਰਾ:"})} {entry.quantity} {entry.unit}</p>

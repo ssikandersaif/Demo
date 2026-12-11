@@ -1,0 +1,82 @@
+{
+  "ml": {
+    "Modal Price (₹/Quintal)": "സാധാരണ വില (₹/ക്വിന്റൽ)",
+    "Upload Crop Image": "വിളയുടെ ചിത്രം അപ്‌ലോഡ് ചെയ്യുക"
+  },
+  "ta": {
+    "Local Agricultural Officers": "உள்ளூர் வேளாண் அதிகாரிகள்",
+    "Scan Crop": "பயிரைச் சோதிக்கவும்",
+    "Please upload an image of your crop to analyze.": "ஆய்வு செய்ய உங்கள் பயிரின் படத்தைப் பதிவேற்றவும்.",
+    "Failed to analyze image. Please try again later.": "படத்தை ஆய்வு செய்ய முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.",
+    "Upload a crop image for AI-driven disease and pest identification.": "நோய் மற்றும் பூச்சிப் பாதிப்பைக் கண்டறிய பயிரின் படத்தைப் பதிவேற்றவும்.",
+    "Analyzing...": "ஆய்வு செய்கிறது...",
+    "Potential diseases or pests and their solutions will be listed here.": "சாத்தியமான நோய்கள், பூச்சிகள் மற்றும் பராமரிப்பு ஆலோசனைகள் இங்கே தோன்றும்.",
+    "Legal": "சட்டத் தகவல்"
+  },
+  "te": {
+    "Mandi": "మార్కెట్",
+    "Please upload an image of your crop to analyze.": "విశ్లేషణ కోసం మీ పంట చిత్రాన్ని అప్‌లోడ్ చేయండి.",
+    "Failed to analyze image. Please try again later.": "చిత్రాన్ని విశ్లేషించలేకపోయాము. తరువాత మళ్లీ ప్రయత్నించండి.",
+    "Upload a crop image for AI-driven disease and pest identification.": "వ్యాధి లేదా పురుగు నష్టాన్ని గుర్తించడానికి పంట చిత్రాన్ని అప్‌లోడ్ చేయండి.",
+    "Choose a clear photo of the affected plant part.": "ప్రభావిత మొక్క భాగం స్పష్టంగా కనిపించే ఫోటోను ఎంచుకోండి.",
+    "Potential diseases or pests and their solutions will be listed here.": "సంభావ్య వ్యాధులు, పురుగులు మరియు సంరక్షణ సలహాలు ఇక్కడ కనిపిస్తాయి."
+  },
+  "kn": {
+    "Local Agricultural Officers": "ಸ್ಥಳೀಯ ಕೃಷಿ ಅಧಿಕಾರಿಗಳು",
+    "Scan Crop": "ಬೆಳೆಯನ್ನು ಪರೀಕ್ಷಿಸಿ",
+    "Failed to analyze image. Please try again later.": "ಚಿತ್ರವನ್ನು ವಿಶ್ಲೇಷಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "Upload a crop image for AI-driven disease and pest identification.": "ರೋಗ ಮತ್ತು ಕೀಟ ಹಾನಿಯನ್ನು ಗುರುತಿಸಲು ಬೆಳೆಯ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+    "Upload Crop Image": "ಬೆಳೆಯ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+    "Choose a clear photo of the affected plant part.": "ಹಾನಿಗೊಳಗಾದ ಸಸ್ಯದ ಭಾಗದ ಸ್ಪಷ್ಟ ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+    "Click to upload or drag & drop": "ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಲು ಒತ್ತಿರಿ",
+    "Analyzing...": "ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ...",
+    "Analysis Results": "ವಿಶ್ಲೇಷಣೆಯ ಫಲಿತಾಂಶಗಳು",
+    "Potential diseases or pests and their solutions will be listed here.": "ಸಂಭಾವ್ಯ ರೋಗಗಳು, ಕೀಟಗಳು ಮತ್ತು ಆರೈಕೆ ಸಲಹೆಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+    "Your analysis results will appear here.": "ನಿಮ್ಮ ವಿಶ್ಲೇಷಣೆಯ ಫಲಿತಾಂಶಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+    "Government Schemes": "ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು",
+    "Find Schemes": "ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ",
+    "Learn More": "ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ"
+  },
+  "bn": {
+    "Search commodity, variety, or mandi...": "ফসল, জাত বা বাজার খুঁজুন...",
+    "Mandi": "বাজার",
+    "Connect with local agricultural officers for expert guidance.": "বিশেষজ্ঞ পরামর্শের জন্য স্থানীয় কৃষি কর্মকর্তাদের সঙ্গে যোগাযোগ করুন।",
+    "Local Agricultural Officers": "স্থানীয় কৃষি কর্মকর্তারা",
+    "Find contact information for officers in your region.": "আপনার এলাকার কর্মকর্তাদের যোগাযোগের তথ্য খুঁজুন।",
+    "Connect with local officers.": "স্থানীয় কর্মকর্তাদের সঙ্গে যোগাযোগ করুন।",
+    "Please upload an image of your crop to analyze.": "বিশ্লেষণের জন্য আপনার ফসলের ছবি আপলোড করুন।",
+    "Choose a clear photo of the affected plant part.": "আক্রান্ত গাছের অংশের স্পষ্ট ছবি বেছে নিন।",
+    "Crop preview": "ফসলের ছবির পূর্বরূপ",
+    "Analyzing...": "বিশ্লেষণ চলছে...",
+    "Analysis Results": "বিশ্লেষণের ফলাফল",
+    "Your analysis results will appear here.": "আপনার বিশ্লেষণের ফলাফল এখানে দেখা যাবে।",
+    "Government Schemes": "সরকারি প্রকল্প",
+    "Find Schemes": "প্রকল্প খুঁজুন"
+  },
+  "mr": {
+    "Commodity": "शेतमाल",
+    "Select a state": "राज्य निवडा"
+  },
+  "gu": {
+    "Mandi": "મંડી",
+    "Min Price (₹/Quintal)": "લઘુત્તમ ભાવ (₹/ક્વિન્ટલ)",
+    "Max Price (₹/Quintal)": "મહત્તમ ભાવ (₹/ક્વિન્ટલ)",
+    "Modal Price (₹/Quintal)": "સામાન્ય ભાવ (₹/ક્વિન્ટલ)",
+    "Upload a crop image for AI-driven disease and pest identification.": "રોગ અને જીવાતના નુકસાનને ઓળખવા પાકનો ફોટો અપલોડ કરો.",
+    "Choose a clear photo of the affected plant part.": "અસરગ્રસ્ત છોડના ભાગનો સ્પષ્ટ ફોટો પસંદ કરો.",
+    "Crop preview": "પાકના ફોટાનું પૂર્વદર્શન",
+    "Click to upload or drag & drop": "ફોટો પસંદ કરવા દબાવો",
+    "Find Schemes": "યોજનાઓ શોધો"
+  },
+  "pa": {
+    "Mandi": "ਮੰਡੀ",
+    "Min Price (₹/Quintal)": "ਘੱਟੋ-ਘੱਟ ਭਾਅ (₹/ਕੁਇੰਟਲ)",
+    "Max Price (₹/Quintal)": "ਵੱਧ ਤੋਂ ਵੱਧ ਭਾਅ (₹/ਕੁਇੰਟਲ)",
+    "Modal Price (₹/Quintal)": "ਆਮ ਭਾਅ (₹/ਕੁਇੰਟਲ)",
+    "Please upload an image of your crop to analyze.": "ਜਾਂਚ ਲਈ ਆਪਣੀ ਫ਼ਸਲ ਦੀ ਤਸਵੀਰ ਅੱਪਲੋਡ ਕਰੋ।",
+    "Upload a crop image for AI-driven disease and pest identification.": "ਬਿਮਾਰੀ ਅਤੇ ਕੀੜਿਆਂ ਦੇ ਨੁਕਸਾਨ ਦੀ ਪਛਾਣ ਲਈ ਫ਼ਸਲ ਦੀ ਤਸਵੀਰ ਅੱਪਲੋਡ ਕਰੋ।",
+    "Crop preview": "ਫ਼ਸਲ ਦੀ ਤਸਵੀਰ",
+    "Click to upload or drag & drop": "ਤਸਵੀਰ ਚੁਣਨ ਲਈ ਦਬਾਓ",
+    "Analyzing...": "ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ..."
+  }
+}

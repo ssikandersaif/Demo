@@ -1,4 +1,6 @@
 "use client"
+import { LocalizedText } from "@/components/localized-text";
+
 
 import { Button } from "@/components/ui/button"
 import {
@@ -16,7 +18,7 @@ export function ThemeSwitcher() {
   return (
      <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
       <div className="flex items-center justify-between w-full">
-        <span>Theme</span>
+        <span><LocalizedText text={"Theme"} /></span>
         <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setTheme("light")}><Sun /></Button>
             <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setTheme("dark")}><Moon /></Button>

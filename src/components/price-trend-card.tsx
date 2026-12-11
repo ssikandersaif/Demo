@@ -1,4 +1,6 @@
 "use client";
+import { LocalizedText } from "@/components/localized-text";
+
 
 import Link from "next/link";
 import * as React from "react";
@@ -94,16 +96,15 @@ export function PriceTrendCard() {
                 ) : featured ? (
                   <CardDescription>
                     {featured.name} ({featured.mandi}): ₹
-                    {featured.modalPrice.toLocaleString("en-IN")}/Quintal
-                  </CardDescription>
+                    {featured.modalPrice.toLocaleString("en-IN")}<LocalizedText text={"/Quintal"} /></CardDescription>
                 ) : (
-                  <CardDescription>Live mandi prices</CardDescription>
+                  <CardDescription><LocalizedText text={"Live mandi prices"} /></CardDescription>
                 )}
               </div>
             </div>
             {!loading && mandiData && (
               <Badge variant={mandiData.isLive ? "default" : "secondary"} className="text-[10px] shrink-0">
-                {mandiData.isLive ? `Live • ${mandiData.stateUsed}` : "Demo"}
+                {mandiData.isLive ? `${t({ en: 'Published prices' })} • ${mandiData.stateUsed}` : t({ en: 'Demonstration prices • not live' })}
               </Badge>
             )}
           </div>

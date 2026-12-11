@@ -1,4 +1,6 @@
 "use client";
+import { LocalizedText } from "@/components/localized-text";
+
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
@@ -161,7 +163,7 @@ export default function WeatherPage() {
                       <div className="flex-1">
                           <p className="font-semibold text-lg">{locationName}</p>
                           <p className="text-7xl sm:text-8xl font-bold tracking-tighter">{weatherData.current.temp}°C</p>
-                          <p className="text-xl capitalize text-white/90">{weatherData.current.description}</p>
+                          <p className="text-xl capitalize text-white/90">{t({ en: weatherData.current.description })}</p>
                       </div>
                       <div className="flex-shrink-0">
                         {largeIconMap[weatherData.current.icon] || <CloudSun className="h-20 w-20" />}
@@ -177,14 +179,14 @@ export default function WeatherPage() {
                       </div>
                       <div className="flex flex-col items-center justify-center">
                           <Wind className="h-6 w-6 mb-1"/>
-                          <p className="font-bold text-lg">{weatherData.current.wind} km/h</p>
+                          <p className="font-bold text-lg">{weatherData.current.wind}<LocalizedText text={"km/h"} /></p>
                           <p className="text-sm text-white/80">{t({ en: "Wind", ml: "കാറ്റ്", hi: "हवा" })}</p>
                       </div>
                        <div className="col-span-2 flex items-center gap-3 text-left p-3 rounded-md bg-black/20">
                             <Lightbulb className="h-6 w-6 shrink-0 text-yellow-300"/>
                             <div>
                                 <p className="font-semibold text-sm">{t({ en: "Farming Tip", ml: "കാർഷിക ഉപദേശം", hi: "खेती की सलाह" })}:</p>
-                                <p className="text-xs text-white/80">{weatherData.current.recommendation}</p>
+                                <p className="text-xs text-white/80">{t({ en: weatherData.current.recommendation })}</p>
                             </div>
                         </div>
                   </div>

@@ -1,6 +1,9 @@
 "use client";
+import { SpeakButton } from "@/components/speak-button";
+import { LocalizedText } from "@/components/localized-text";
 
-import { useState, useRef } from "react";
+
+import { useState, useRef, useEffect } from "react";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,7 +15,6 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { textToSpeech } from "@/ai/flows/text-to-speech";
 import { Loader2, Mic, Square, Bot, Volume2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage, languageNameMap } from "@/contexts/language-context";
@@ -29,33 +31,23 @@ export default function VoiceQueryPage() {
   const audioChunksRef = useRef<Blob[]>([]);
   const { toast } = useToast();
   const { language, t } = useLanguage();
-  const [isReading, setIsReading] = useState(false);
-
-  const handleReadAloud = async (text: string) => {
-    if (isReading) return;
-    setIsReading(true);
-    try {
-      const result = await textToSpeech({ text });
-      const audio = new Audio(result.audio);
-      audio.play();
-      audio.onended = () => {
-        setIsReading(false);
-      };
-    } catch (error) {
-      console.error("Error with text-to-speech:", error);
-      toast({
-        variant: "destructive",
-        title: t({ en: "Audio Error", ml: "ഓഡിയോ പിശക്", hi: "ऑडियो त्रुटि" }),
-        description: t({ en: "Failed to generate audio. Please try again.", ml: "ഓഡിയോ ജനറേറ്റ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു. ദയവായി വീണ്ടും ശ്രമിക്കുക.", hi: "ऑडियो उत्पन्न करने में विफल। कृपया पुन: प्रयास करें।" }),
-      });
-      setIsReading(false);
-    }
-  };
-
+  useEffect(() => () => {
+    const recorder = mediaRecorderRef.current;
+    if (recorder) { recorder.onstop = null; recorder.stream.getTracks().forEach(track => track.stop()); }
+  }, []);
+  useEffect(() => () => { if (audioUrl) URL.revokeObjectURL(audioUrl); }, [audioUrl]);
+  useEffect(() => {
+    if (!recording) return;
+    const timer = setTimeout(() => { mediaRecorderRef.current?.stop(); setRecording(false); }, 60000);
+    return () => clearTimeout(timer);
+  }, [recording]);
   const startRecording = async () => {
     try {
+      if (!navigator.mediaDevices || typeof MediaRecorder === 'undefined') throw new Error('Recording unavailable');
+      const mimeType = ['audio/webm', 'audio/ogg'].find(type => MediaRecorder.isTypeSupported(type));
+      if (!mimeType) throw new Error('Recording format unavailable');
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorderRef.current = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      mediaRecorderRef.current = new MediaRecorder(stream, { mimeType });
       mediaRecorderRef.current.ondataavailable = (event) => {
         audioChunksRef.current.push(event.data);
       };
@@ -83,7 +75,8 @@ export default function VoiceQueryPage() {
   };
 
   const handleStop = () => {
-    const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+    mediaRecorderRef.current?.stream.getTracks().forEach(track => track.stop());
+    const audioBlob = new Blob(audioChunksRef.current, { type: mediaRecorderRef.current?.mimeType.split(';')[0] || 'audio/webm' });
     const audioUrl = URL.createObjectURL(audioBlob);
     setAudioUrl(audioUrl);
 
@@ -102,8 +95,9 @@ export default function VoiceQueryPage() {
     try {
       const response = await fetch('/api/v1/transcribe', {
         method: 'POST',
+        signal: AbortSignal.timeout(40000),
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ audio }),
+        body: JSON.stringify({ audio, language }),
       });
       if (!response.ok) throw new Error('Transcription failed');
       const data = await response.json();
@@ -136,6 +130,7 @@ export default function VoiceQueryPage() {
     try {
       const response = await fetch('/api/v1/chat', {
         method: 'POST',
+        signal: AbortSignal.timeout(40000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt: transcribedText, language }),
       });
@@ -256,34 +251,7 @@ export default function VoiceQueryPage() {
                    <Skeleton className="h-4 w-full" />
                 </div>
               )}
-              {advice && (
-                <div className="grid gap-6">
-                  <div>
-                    <div className="flex justify-between items-center mb-2">
-                        <h3 className="font-semibold">In English:</h3>
-                        <Button variant="ghost" size="icon" onClick={() => handleReadAloud(advice.englishAdvice)} disabled={isReading}>
-                            {isReading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Volume2 className="h-5 w-5" />}
-                        </Button>
-                    </div>
-                    <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap rounded-md bg-secondary/50 p-4">
-                      {advice.englishAdvice}
-                    </div>
-                  </div>
-                   {language !== 'en' && (
-                    <div>
-                      <div className="flex justify-between items-center mb-2">
-                        <h3 className="font-semibold">In {languageNameMap[language]}:</h3>
-                        <Button variant="ghost" size="icon" onClick={() => handleReadAloud(advice.translatedAdvice)} disabled={isReading}>
-                            {isReading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Volume2 className="h-5 w-5" />}
-                        </Button>
-                      </div>
-                      <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap rounded-md bg-secondary/50 p-4">
-                        {advice.translatedAdvice}
-                      </div>
-                    </div>
-                   )}
-                </div>
-              )}
+              {advice && <div className="space-y-4"><SpeakButton text={advice.translatedAdvice} /><div className="whitespace-pre-wrap rounded-md bg-secondary/50 p-4">{advice.translatedAdvice}</div></div>}
               {!gettingAdvice && !advice && (
                 <div className="flex items-center justify-center h-full text-muted-foreground text-center">
                   <p>{t({ en: "Your expert advice will be generated here.", ml: "നിങ്ങളുടെ വിദഗ്ദ്ധ ഉപദേശം ഇവിടെ ജനറേറ്റ് ചെയ്യും.", hi: "आपकी विशेषज्ञ सलाह यहां उत्पन्न होगी।" })}</p>

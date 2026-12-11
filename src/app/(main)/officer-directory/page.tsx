@@ -1,6 +1,9 @@
 "use client";
 
 import { Header } from "@/components/header";
+import { useState } from 'react';
+import { ExpertReferral } from '@/components/expert-referral';
+import { Input } from '@/components/ui/input';
 import {
   Card,
   CardContent,
@@ -16,7 +19,8 @@ import { useLanguage } from "@/contexts/language-context";
 import { AnimatedGrid } from "@/components/animated-grid";
 
 export default function OfficerDirectoryPage() {
-  const officers = mockOfficers;
+  const [district, setDistrict] = useState('');
+  const officers = mockOfficers.filter(officer => officer.district.toLowerCase().includes(district.toLowerCase()));
   const { t } = useLanguage();
 
   return (
@@ -26,6 +30,10 @@ export default function OfficerDirectoryPage() {
         description={t({ en: "Connect with local agricultural officers for expert guidance.", ml: "വിദഗ്ദ്ധ മാർഗ്ഗനിർദ്ദേശത്തിനായി പ്രാദേശിക കാർഷിക ഉദ്യോഗസ്ഥരുമായി ബന്ധപ്പെടുക.", hi: "विशेषज्ञ मार्गदर्शन के लिए स्थानीय कृषि अधिकारियों से जुड़ें।", ta: "நிபுணர் வழிகாட்டுதலுக்காக உள்ளூர் nông nghiệp அதிகாரிகளுடன் இணையுங்கள்.", te: "నిపుణుల మార్గదర్శకత్వం కోసం స్థానిక వ్యవసాయ అధికారులతో కనెక్ట్ అవ్వండి.", kn: "ತಜ್ಞರ ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ಸ್ಥಳೀಯ ಕೃಷಿ ಅಧಿಕಾರಿಗಳೊಂದಿಗೆ ಸಂಪರ್ಕ ಸಾಧಿಸಿ.", bn: "বিশেষজ্ঞদের मार्गदर्शনের জন্য স্থানীয় কৃষি அதிகாரীদের সাথে সংযোগ করুন।", mr: "तज्ञ मार्गदर्शनासाठी स्थानिक कृषी अधिकाऱ्यांशी संपर्क साधा.", gu: "નિષ્ણાત માર્ગદર્શન માટે સ્થાનિક કૃષિ અધિકારીઓ સાથે જોડાઓ.", pa: "ਮਾਹਰ ਮਾਰਗਦਰਸ਼ਨ ਲਈ ਸਥਾਨਕ ਖੇਤੀਬਾੜੀ ਅਧਿਕਾਰੀਆਂ ਨਾਲ ਜੁੜੋ।" })}
       />
       <main className="flex-1 p-4 sm:px-8 sm:py-6">
+        <ExpertReferral />
+        <p role="note" className="mb-4">{t({ en: 'The directory cards below are demonstration records, not verified government contacts. Use the verified national helpline above for assistance.' })}</p>
+        <label htmlFor="officer-district">{t({ en: 'Search district' })}</label>
+        <Input id="officer-district" value={district} onChange={event => setDistrict(event.target.value)} className="mb-4" />
         <Card>
           <CardHeader>
             <CardTitle>{t({ en: "Local Agricultural Officers", ml: "പ്രാദേശിക കാർഷിക ഉദ്യോഗസ്ഥർ", hi: "स्थानीय कृषि अधिकारी", ta: "உள்ளூர் कृषि अधिकारी", te: "స్థానిక వ్యవసాయ అధికారులు", kn: "ಸ್ಥಳೀಯ ಕೃಷಿ अधिकारी", bn: "স্থানীয় কৃষি अधिकारी", mr: "स्थानिक कृषी अधिकारी", gu: "સ્થાનિક કૃષિ અધિકારીઓ", pa: "ਸਥਾਨਕ ਖੇਤੀਬਾੜੀ ਅਫਸਰ" })}</CardTitle>
@@ -58,18 +66,18 @@ export default function OfficerDirectoryPage() {
                     </div>
                   </div>
                   <div className="mt-4 flex flex-col space-y-2">
-                    <a href={`tel:${officer.phone}`}>
-                       <Button variant="outline" className="w-full justify-start">
+                    <div>
+                       <Button disabled variant="outline" className="w-full justify-start">
                         <Phone className="mr-2 h-4 w-4" />
-                        {officer.phone}
+                        {t({ en: 'Demonstration contact' })}
                        </Button>
-                    </a>
-                     <a href={`mailto:${officer.email}`}>
-                       <Button variant="outline" className="w-full justify-start">
+                    </div>
+                     <div>
+                       <Button disabled variant="outline" className="w-full justify-start">
                         <Mail className="mr-2 h-4 w-4" />
-                        {officer.email}
+                        {t({ en: 'Contact details unverified' })}
                        </Button>
-                    </a>
+                    </div>
                   </div>
                 </Card>
               ))}

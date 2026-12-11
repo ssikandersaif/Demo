@@ -37,9 +37,9 @@ export function getGeminiClient() {
  * @param modelName - The model to use (default: gemini-2.0-flash)
  * @returns GenerativeModel instance
  */
-export function getGenerativeModel(modelName = 'gemini-3.8-flash') {
+export function getGenerativeModel(modelName = process.env.GEMINI_MODEL || 'gemini-3.8-flash') {
   const genai = initializeGenai();
-  return genai.getGenerativeModel({ model: modelName });
+  return genai.getGenerativeModel({ model: modelName }, { timeout: 30000 });
 }
 
 /**
